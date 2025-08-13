@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f9f9f9;
+      color: #333;
+    }
+
+    h1 { text-align: center; color: #007BFF; }
+
+    #login-section, #report-section {
+      max-width: 1000px;
+      margin: auto;
+      padding: 20px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      margin-top: 40px;
+    }
+
+    input, button, select {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover { background: #0056b3; }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f1f1;
+    }
+
+    #deleteBtn {
+      background: #dc3545;
+      margin-top: 10px;
+    }
+
+    #deleteBtn:hover {
+      background: #a71d2a;
+    }
+
+    .folder-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0;
+      gap: 10px;
+    }
+
+    .folder {
+      padding: 10px 20px;
+      background: #e9ecef;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .folder:hover {
+      background: #007BFF;
+      color: white;
+    }
+
+    .folder.active {
+      background: #007BFF;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔐 Admin Panel</h1>
+
+<div id="login-section">
+  <input id="username" placeholder="Admin ID" /><br/>
+  <input id="password" type="password" placeholder="Password" /><br/>
+  <button onclick="adminLogin()">Login</button>
+  <p id="login-status" style="color: red;"></p>
+</div>
+
+<div id="report-section" style="display: none;">
+  <h2>📁 Folders</h2>
+  <div class="folder-bar" id="folderBar"></div>
+
+  <h2>📄 Uploaded Reports</h2>
+  <button id="deleteBtn" onclick="deleteSelectedReports()">🗑️ Delete Selected Reports</button>
+
+  <table>
+    <thead>
+    <tr>
+      <th><input type="checkbox" onclick="toggleSelectAll(this)" /></th>
+      <th>Filename</th>
+      <th>Folder</th>
+      <th>Uploaded On</th>
+      <th>View</th>
+    </tr>
+    </thead>
+    <tbody id="reportTableBody"></tbody>
+  </table>
+</div>
+
+<script>
+  let adminToken = "";
+  let selectedFolder = 1;
+
+  async function adminLogin() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("https://ved1-gbdk.onrender.com/admin-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      adminToken = data.token;
+      localStorage.setItem("adminToken", adminToken);
+      document.getElementById("login-status").textContent = "✅ Logged in!";
+      document.getElementById("login-section").style.display = "none";
+      document.getElementById("report-section").style.display = "block";
+      renderFolders();
+      loadReports();
+    } else {
+      document.getElementById("login-status").textContent = "❌ " + data.error;
+    }
+  }
+
+  function renderFolders() {
+    const folderBar = document.getElementById("folderBar");
+    folderBar.innerHTML = "";
+
+    // Folder labels aligned to mapping:
+    const folderNames = [
+      "1. LPT (Liquid IR)",
+      "2. Draining & Drying",
+      "3. Final Dimension",
+      "4. Hydrostatic",
+      "5. Oil Leak (Penetrating Oil IR)",
+      "6. Pickling & Passivation",
+      "7. Raw Material",
+      "8. RF-PAD Pneumatic",
+      "9. Stage",
+      "10. Surface Prepn & Painting",
+      "11. Vacuum Test",
+      "12. Visual Examination",
+      "13. Folder 13 (Extra 1)",
+      "14. Folder 14 (Extra 2)",
+      "15. Folder 15 (Extra 3)"
+    ];
+
+    folderNames.forEach((name, index) => {
+      const folderNumber = index + 1;
+      const div = document.createElement("div");
+      div.className = "folder" + (folderNumber === selectedFolder ? " active" : "");
+      div.innerText = name;
+      div.onclick = () => {
+        selectedFolder = folderNumber;
+        // highlight selected
+        Array.from(folderBar.children).forEach(c => c.classList.remove("active"));
+        div.classList.add("active");
+        loadReports(folderNumber);
+      };
+      folderBar.appendChild(div);
+    });
+  }
+
+  async function loadReports(folder = 1) {
+    try {
+      const token = localStorage.getItem("adminToken");
+      const res = await fetch(`https://ved1-gbdk.onrender.com/all-reports?folder=${folder}`, {
+        headers: { Authorization: "Bearer " + token }
+      });
+      const data = await res.json();
+      const tbody = document.getElementById("reportTableBody");
+      tbody.innerHTML = "";
+
+      data.forEach(r => {
+        tbody.innerHTML += `<tr>
+          <td><input type="checkbox" class="report-checkbox" value="${r.fileId}" /></td>
+          <td>${r.filename}</td>
+          <td>${r.folder}</td>
+          <td>${new Date(r.uploadDate).toLocaleString()}</td>
+          <td><a href="https://ved1-gbdk.onrender.com/get-pdf/${r.fileId}" target="_blank">View</a></td>
+        </tr>`;
+      });
+    } catch (err) {
+      alert("❌ Failed to fetch reports");
+      console.error(err);
+    }
+  }
+
+  function toggleSelectAll(checkbox) {
+    const checkboxes = document.querySelectorAll(".report-checkbox");
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+  }
+
+  async function deleteSelectedReports() {
+    const selected = Array.from(document.querySelectorAll(".report-checkbox:checked")).map(cb => cb.value);
+    if (selected.length === 0) return alert("⚠️ No reports selected to delete.");
+    if (!confirm(`Are you sure you want to delete ${selected.length} report(s)?`)) return;
+
+    const token = localStorage.getItem("adminToken");
+    for (let id of selected) {
+      try {
+        const res = await fetch(`https://ved1-gbdk.onrender.com/delete-report/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: "Bearer " + token }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert("❌ Error deleting report: " + (data.error || "Unknown error"));
+        }
+      } catch (err) {
+        alert("❌ Network error: " + err.message);
+      }
+    }
+
+    alert("✅ Selected reports deleted.");
+    loadReports(selectedFolder);
+  }
+</script>
+
+</body>
+</html>

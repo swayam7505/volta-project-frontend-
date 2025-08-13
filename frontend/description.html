@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Select Company - Volta Engineering Designs Pvt Ltd</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #F1FAEE;
+      color: #1D3557;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background-color: #457B9D;
+      padding: 20px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-title {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-title img {
+      height: 60px;
+      margin-right: 20px;
+    }
+
+    .logo-title h1 {
+      color: white;
+      font-size: 24px;
+      margin: 0;
+    }
+
+    .accent-line {
+      width: 100%;
+      height: 5px;
+      background-color: #A8DADC;
+    }
+
+    main {
+      padding: 40px 20px;
+      width: 100%;
+      max-width: 800px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+      color: #1D3557;
+    }
+
+    .company-button {
+      background-color: #1D3557;
+      color: #fff;
+      padding: 16px 36px;
+      margin: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(29, 53, 87, 0.2);
+      transition: all 0.3s ease;
+      width: 320px;
+      max-width: 100%;
+    }
+
+    .company-button:hover {
+      background-color: #27496d;
+      transform: translateY(-2px);
+    }
+
+    @media screen and (max-width: 600px) {
+      .logo-title img {
+        height: 50px;
+      }
+
+      .logo-title h1 {
+        font-size: 20px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .company-button {
+        font-size: 18px;
+        padding: 14px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-title">
+      <img src="logo.jpg" alt="Logo" />
+      <h1>Volta Engineering Designs Pvt Ltd</h1>
+    </div>
+  </header>
+
+  <div class="accent-line"></div>
+
+  <main>
+    <h2>Select a Company</h2>
+
+    <button class="company-button" onclick="location.href='project.html'">
+      Volta Engineering Designs Pvt Ltd
+    </button>
+
+    <button class="company-button">
+      Volta Green Structure Pvt Ltd
+    </button>
+
+    <button class="company-button">
+      Deccan Auto Limited
+    </button>
+  </main>
+
+</body>
+</html>
